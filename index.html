@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Production OCR Data Entry</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+body{
+    font-family:Arial;
+    padding:20px;
+    background:#f4f4f4;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+}
+th{
+    background:#28a745;
+    color:white;
+}
+button{
+    margin-top:10px;
+    padding:10px 20px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Production Data Entry Using Image</h2>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<button onclick="readImage()">Extract Data</button>
+
+<p id="status"></p>
+
+<table id="table">
+<thead>
+<tr>
+<th>Material</th>
+<th>Quantity</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+
+</tbody>
+</table>
+
+<script>
+
+async function readImage(){
+
+const file=document.getElementById("imageInput").files[0];
+
+if(!file){
+    alert("Select an image.");
+    return;
+}
+
+document.getElementById("status").innerHTML="Reading image...";
+
+const result=await Tesseract.recognize(file,'eng');
+
+const text=result.data.text;
+
+document.getElementById("status").innerHTML="Finished.";
+
+parseData(text);
+
+}
+
+function parseData(text){
+
+const tbody=document.querySelector("#table tbody");
+
+tbody.innerHTML="";
+
+const lines=text.split("\n");
+
+lines.forEach(line=>{
+
+const data=line.trim().split(/\s+/);
+
+if(data.length>=3){
+
+const material=data[0];
+const quantity=data[1];
+const unit=data[2];
+
+const row=tbody.insertRow();
+
+row.insertCell(0).innerHTML=material;
+row.insertCell(1).innerHTML=quantity;
+row.insertCell(2).innerHTML=unit;
+
+}
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
